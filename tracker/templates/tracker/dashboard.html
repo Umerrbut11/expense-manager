@@ -1,0 +1,117 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="margin: 0; font-weight: 700; color: #1e293b;">Dashboard</h1>
+    <p style="color: #64748b; margin: 5px 0 0 0;">Welcome back, <strong>{{ user.username }}</strong>. Here is your spending summary.</p>
+</div>
+
+<div class="dashboard-grid">
+    <div>
+        <div class="card summary-card">
+    <p style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; opacity: 0.9;">Current Balance Summary</p>
+    
+    <div style="display: flex; flex-direction: column; gap: 5px; margin: 10px 0;">
+        {% if total_usd > 0 %}
+            <h1 class="total-amount" style="font-size: 2rem; margin: 0;">${{ total_usd }} <small style="font-size: 0.8rem; opacity: 0.7;">USD</small></h1>
+        {% endif %}
+        
+        {% if total_pkr > 0 %}
+            <h1 class="total-amount" style="font-size: 2rem; margin: 0;">₨{{ total_pkr }} <small style="font-size: 0.8rem; opacity: 0.7;">PKR</small></h1>
+        {% endif %}
+
+        {% if total_usd == 0 and total_pkr == 0 %}
+            <h1 class="total-amount" style="font-size: 2rem; margin: 0;">$0 / ₨0</h1>
+        {% endif %}
+    </div>
+    
+    <span>Smart Multi-Currency Tracking</span>
+        </div>
+
+        <div class="card" style="margin-top: 2rem;">
+            <h3 style="margin-top: 0; display: flex; align-items: center;">
+                <span style="margin-right: 10px;">📊</span> Spending Analytics
+            </h3>
+            <hr style="border: 0; border-top: 1px solid #f1f5f9; margin-bottom: 20px;">
+            
+            <div style="position: relative; height: 250px;">
+                <canvas id="expenseChart"></canvas>
+            </div>
+            
+            {% if not expenses %}
+                <p style="text-align: center; color: #94a3b8; font-size: 0.9rem; margin-top: 20px;">Add an expense to see the chart</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="margin: 0; font-size: 1.25rem;">Recent History</h2>
+            <a href="{% url 'add_expense' %}" class="btn-primary" style="padding: 8px 16px;">+ Add Expense</a>
+        </div>
+
+        <div class="expense-list">
+            {% for expense in expenses %}
+            <div class="expense-item card" style="margin-bottom: 1rem;">
+                <div>
+                    <span class="expense-cat">{{ expense.category }}</span>
+                    <h4 style="margin: 8px 0 4px 0; font-weight: 600; color: #1e293b;">{{ expense.title }}</h4>
+                    <small style="color: #94a3b8;">{{ expense.date }}</small>
+                </div>
+                <div style="text-align: right;">
+                    <h3 style="color: #ef4444; margin: 0; font-weight: 700;">
+                        -{% if expense.currency == 'USD' %}${% else %}₨{% endif %}{{ expense.amount }}
+                    </h3>
+                    
+                    <div style="margin-top: 8px;">
+                        <a href="{% url 'edit_expense' expense.pk %}" style="text-decoration:none; font-size: 12px; color: var(--primary); font-weight: 600; margin-right: 12px;">Edit</a>
+                        <a href="{% url 'delete_expense' expense.pk %}" style="text-decoration:none; font-size: 12px; color: #ef4444; font-weight: 600;">Delete</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="card" style="text-align: center; padding: 40px;">
+                <p style="color: #94a3b8;">No expenses recorded yet. Start by adding one!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="chartLabels" value='{{ chart_labels|safe }}'>
+<input type="hidden" id="chartData" value='{{ chart_data|safe }}'>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        const labels = JSON.parse(document.getElementById('chartLabels').value);
+        const data = JSON.parse(document.getElementById('chartData').value);
+
+        if (data.length > 0) {
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+    } catch (err) {
+        console.error("Chart error:", err);
+    }
+});
+</script>
+{% endblock %}

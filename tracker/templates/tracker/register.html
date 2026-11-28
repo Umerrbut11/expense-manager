@@ -1,0 +1,65 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="card" style="width: 100%; max-width: 450px; padding: 2.5rem;">
+        
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h2 style="margin: 0; color: #1e293b; font-weight: 700;">Create Account</h2>
+            <p style="color: #64748b; font-size: 0.9rem; margin-top: 5px;">Join us to start tracking your expenses</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 1.5rem;">
+                {% for field in form %}
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #475569; font-size: 0.9rem;">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                            {% for error in field.errors %}
+                                <p style="color: #ef4444; font-size: 0.8rem; margin-top: 5px;">⚠️ {{ error }}</p>
+                            {% endfor %}
+                        {% endif %}
+                        {% if field.help_text %}
+                            <small style="color: #94a3b8; display: block; margin-top: 5px; font-size: 0.75rem;">{{ field.help_text }}</small>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 1rem;">
+                Create Account
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid #f1f5f9; padding-top: 1.5rem;">
+            <p style="color: #64748b; font-size: 0.9rem;">Already have an account? 
+                <a href="{% url 'login' %}" style="color: #6366f1; text-decoration: none; font-weight: 600;">Log In</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling the Django Form Fields */
+    input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+    input:focus {
+        border-color: #6366f1;
+        outline: none;
+    }
+    ul.errorlist {
+        display: none; /* Hide default ugly Django error lists */
+    }
+</style>
+{% endblock %}

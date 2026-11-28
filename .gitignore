@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Secrets and local settings
+.env
+.env.*
+
+# Local databases
+db.sqlite3
+*.sqlite3
+*.db
+
+# Django
+staticfiles/
+media/
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.lnk
+*.code-workspace

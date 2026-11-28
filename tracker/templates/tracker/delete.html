@@ -1,0 +1,32 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+    <div class="card" style="max-width: 450px; width: 100%; text-align: center; border-top: 6px solid #ef4444; padding: 2.5rem;">
+        
+        <div style="background: #fee2e2; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+            <span style="font-size: 1.5rem;">⚠️</span>
+        </div>
+
+        <h2 style="margin: 0; color: #1e293b; font-weight: 700;">Confirm Deletion</h2>
+        <p style="color: #64748b; margin: 1rem 0 2rem 0; line-height: 1.5;">
+            Are you sure you want to delete <br>
+            <strong style="color: #1e293b; font-size: 1.1rem;">"{{ expense.title }}"</strong>?<br>
+            This action will permanently remove the record of <strong style="color: #ef4444;">${{ expense.amount }}</strong>.
+        </p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn-primary" style="background: #ef4444; flex: 2; padding: 12px; border: none; font-size: 0.95rem;">
+                    Yes, Delete Permanent
+                </button>
+                
+                <a href="{% url 'dashboard' %}" style="flex: 1; background: #f1f5f9; color: #475569; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; transition: 0.3s;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
