@@ -1,0 +1,6 @@
+-r requirements.txt
+requests>=2.32   # security/pentest.py
+coverage>=7.6
+ruff>=0.6
+bandit>=1.7
+pip-audit>=2.7

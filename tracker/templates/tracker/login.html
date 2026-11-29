@@ -1,20 +1,33 @@
 {% extends 'tracker/base.html' %}
+{% block title %}Log in · Expense Manager{% endblock %}
+{% block body_class %}auth{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: center; align-items: center; height: 80vh;">
-    <div class="card" style="width: 100%; max-width: 400px; text-align: center;">
-        <h1 style="color: var(--primary);">Welcome Back</h1>
-        <p style="color: #64748b;">Manage your money like a pro</p>
-        <hr style="border: 0; border-top: 1px solid #f1f5f9; margin: 20px 0;">
-        
-        <form method="POST">
+<div class="center-wrap">
+    <div class="card auth-card">
+        <h1>Welcome back</h1>
+        <p class="muted">Track every rupee and dollar in one place.</p>
+
+        {% if locked_message %}<div class="alert alert-danger">{{ locked_message }}</div>{% endif %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+        <form method="post" novalidate>
             {% csrf_token %}
-            <div style="text-align: left;">
-                {{ form.as_p }}
+            <div class="field">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
             </div>
-            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 15px;">Launch Dashboard</button>
-            <p style="margin-top: 15px;">New user? <a href="{% url 'register' %}">Create an account</a></p>
+            <div class="field">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                <div class="password-wrap">
+                    {{ form.password }}
+                    <button type="button" class="link show-pass" data-for="{{ form.password.id_for_label }}">Show</button>
+                </div>
+            </div>
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="btn btn-primary btn-block">Log in</button>
         </form>
+        <p class="auth-switch">New here? <a href="{% url 'register' %}">Create an account</a></p>
     </div>
 </div>
 {% endblock %}

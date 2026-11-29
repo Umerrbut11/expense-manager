@@ -1,65 +1,35 @@
 {% extends 'tracker/base.html' %}
+{% block title %}Create account · Expense Manager{% endblock %}
+{% block body_class %}auth{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
-    <div class="card" style="width: 100%; max-width: 450px; padding: 2.5rem;">
-        
-        <div style="text-align: center; margin-bottom: 2rem;">
-            <h2 style="margin: 0; color: #1e293b; font-weight: 700;">Create Account</h2>
-            <p style="color: #64748b; font-size: 0.9rem; margin-top: 5px;">Join us to start tracking your expenses</p>
-        </div>
+<div class="center-wrap">
+    <div class="card auth-card">
+        <h1>Create account</h1>
+        <p class="muted">Start tracking your expenses in under a minute.</p>
 
-        <form method="POST">
+        <form method="post" novalidate>
             {% csrf_token %}
-            
-            <div style="margin-bottom: 1.5rem;">
-                {% for field in form %}
-                    <div style="margin-bottom: 1rem;">
-                        <label style="display: block; font-weight: 600; margin-bottom: 5px; color: #475569; font-size: 0.9rem;">
-                            {{ field.label }}
-                        </label>
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% if field.name == "password1" or field.name == "password2" %}
+                        <div class="password-wrap">
+                            {{ field }}
+                            <button type="button" class="link show-pass" data-for="{{ field.id_for_label }}">Show</button>
+                        </div>
+                    {% else %}
                         {{ field }}
-                        {% if field.errors %}
-                            {% for error in field.errors %}
-                                <p style="color: #ef4444; font-size: 0.8rem; margin-top: 5px;">⚠️ {{ error }}</p>
-                            {% endfor %}
-                        {% endif %}
-                        {% if field.help_text %}
-                            <small style="color: #94a3b8; display: block; margin-top: 5px; font-size: 0.75rem;">{{ field.help_text }}</small>
-                        {% endif %}
-                    </div>
-                {% endfor %}
-            </div>
-
-            <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 1rem;">
-                Create Account
-            </button>
+                    {% endif %}
+                    {% if field.name == "password1" %}
+                        <div class="strength" id="strength" aria-live="polite"><span class="strength-bar"></span><span class="strength-text small muted">At least 10 characters, not only numbers.</span></div>
+                    {% endif %}
+                    {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Create account</button>
         </form>
-
-        <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid #f1f5f9; padding-top: 1.5rem;">
-            <p style="color: #64748b; font-size: 0.9rem;">Already have an account? 
-                <a href="{% url 'login' %}" style="color: #6366f1; text-decoration: none; font-weight: 600;">Log In</a>
-            </p>
-        </div>
+        <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
     </div>
 </div>
-
-<style>
-    /* Styling the Django Form Fields */
-    input {
-        width: 100%;
-        padding: 10px 14px;
-        border: 2px solid #e2e8f0;
-        border-radius: 8px;
-        box-sizing: border-box;
-        font-family: 'Poppins', sans-serif;
-    }
-    input:focus {
-        border-color: #6366f1;
-        outline: none;
-    }
-    ul.errorlist {
-        display: none; /* Hide default ugly Django error lists */
-    }
-</style>
 {% endblock %}

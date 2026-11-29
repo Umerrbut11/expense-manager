@@ -1,68 +1,67 @@
 {% extends 'tracker/base.html' %}
+{% block title %}{{ title }} · Expense Manager{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
-    <div class="card" style="width: 100%; max-width: 500px; padding: 2.5rem;">
-        
-        <div style="text-align: center; margin-bottom: 2rem;">
-            <h2 style="margin: 0; color: #1e293b; font-weight: 700;">{{ title }}</h2>
-            <p style="color: #64748b; font-size: 0.9rem; margin-top: 5px;">Record your transaction details below</p>
+<div class="center-wrap">
+    <div class="card form-card">
+        <div class="form-head">
+            <h1>{{ title }}</h1>
+            <p class="muted">Record your transaction details below</p>
         </div>
 
-        <form method="POST">
+        <div class="preview" id="preview" aria-live="polite">
+            <span class="preview-label">Preview</span>
+            <span class="preview-amount" id="previewAmount">—</span>
+            <span class="preview-title" id="previewTitle"></span>
+        </div>
+
+        <form method="post" novalidate>
             {% csrf_token %}
-            
-            <div class="form-body">
-                {% for field in form %}
-                <div style="margin-bottom: 1.5rem;">
-                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #475569; font-size: 0.9rem;">
-                        {{ field.label }}
-                    </label>
-                    <div class="custom-input">
-                        {{ field }}
-                    </div>
-                    {% if field.errors %}
-                        <small style="color: #ef4444;">{{ field.errors }}</small>
-                    {% endif %}
-                </div>
-                {% endfor %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+            <div class="field">
+                <label for="{{ form.title.id_for_label }}">Title</label>
+                {{ form.title }}
+                {% for error in form.title.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
             </div>
 
-            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                <button type="submit" class="btn-primary" style="flex: 2; padding: 12px;">
-                    Save Expense
-                </button>
-                <a href="{% url 'dashboard' %}" style="flex: 1; text-align: center; background: #f1f5f9; color: #475569; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.3s;">
-                    Cancel
-                </a>
+            <div class="field-row">
+                <div class="field">
+                    <label for="{{ form.amount.id_for_label }}">Amount</label>
+                    {{ form.amount }}
+                    {% for error in form.amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ form.currency.id_for_label }}">Currency</label>
+                    {{ form.currency }}
+                    {% for error in form.currency.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+            </div>
+
+            <div class="field">
+                <span class="label">Category</span>
+                <div class="chip-picker" id="categoryPicker" data-target="{{ form.category.id_for_label }}"></div>
+                {{ form.category }}
+                {% for error in form.category.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.date.id_for_label }}">Date</label>
+                {{ form.date }}
+                <div class="quick-dates">
+                    <button type="button" class="link" data-days-ago="0">Today</button>
+                    <button type="button" class="link" data-days-ago="1">Yesterday</button>
+                </div>
+                {% for error in form.date.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-grow">Save expense</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-light">Cancel</a>
             </div>
         </form>
     </div>
 </div>
-
-<style>
-    /* Styling for the form fields themselves */
-    input, select {
-        width: 100%;
-        padding: 12px 16px;
-        border: 2px solid #e2e8f0;
-        border-radius: 10px;
-        font-family: 'Poppins', sans-serif;
-        font-size: 1rem;
-        transition: all 0.3s ease;
-        box-sizing: border-box;
-    }
-
-    input:focus, select:focus {
-        border-color: #6366f1;
-        outline: none;
-        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
-    }
-
-    /* Make the select dropdown look better */
-    select {
-        cursor: pointer;
-        background-color: #fff;
-    }
-</style>
 {% endblock %}
+
+{% block scripts %}{% load static %}<script src="{% static 'js/form.js' %}"></script>{% endblock %}

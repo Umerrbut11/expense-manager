@@ -26,3 +26,6 @@ media/
 Thumbs.db
 *.lnk
 *.code-workspace
+
+# Test credentials written by security/make_pen_env.py
+security/pen_env.json
